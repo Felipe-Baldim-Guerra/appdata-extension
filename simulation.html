@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Simulação — Marcação de ponto</title>
+    <link rel="stylesheet" href="content.css" />
+    <link rel="stylesheet" href="simulation.css" />
+  </head>
+  <body>
+    <main class="sim-page">
+      <header class="sim-page__header">
+        <h1>Simulação dos estados do cartão</h1>
+        <p>
+          Pré-visualização local do diálogo <strong>Marcação de ponto</strong> com a mesma
+          estrutura e CSS da extensão. Os tempos e saldos vêm das regras em
+          <code>apdata-shared.js</code> (almoço configurado como 01:00, jornada 08:00–17:00).
+        </p>
+      </header>
+
+      <div id="sim-grid" class="sim-grid"></div>
+
+      <aside class="sim-legend">
+        <strong>Legenda</strong> — Bolinha vermelha: intervalo curto ou interjornada irregular.
+        Azul: intervalo acima da duração do almoço (no mesmo dia) ou acima de 11h (dia anterior).
+        Saldo <code>+HH:MM</code> verde / <code>-HH:MM</code> vermelho ao lado do cronômetro.
+        Abra este arquivo no navegador: <code>simulation.html</code> na pasta da extensão.
+      </aside>
+    </main>
+
+    <script src="apdata-shared.js"></script>
+    <script src="simulation.js"></script>
+  </body>
+</html>
