@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Apdata — tempo desde a última marcação",
+  "version": "1.1.0",
+  "description": "Mostra um cronômetro com o tempo desde a última marcação de ponto no diálogo da Apdata.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://cliente.apdata.com.br/*"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ]
+}

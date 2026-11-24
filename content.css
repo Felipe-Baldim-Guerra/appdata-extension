@@ -1,0 +1,35 @@
+.apdata-ponto-elapsed {
+  margin: 0;
+  padding: 0;
+  text-align: center;
+  background: none;
+  border: 0;
+}
+
+.apdata-ponto-elapsed__clock {
+  position: relative;
+  display: inline-block;
+}
+
+.apdata-ponto-elapsed__dot {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 10px);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.apdata-ponto-elapsed__dot:not([data-status]) {
+  display: none;
+}
+
+.apdata-ponto-elapsed__dot[data-status="red"] {
+  background: #e53935;
+}
+
+.apdata-ponto-elapsed__dot[data-status="blue"] {
+  background: #1e88e5;
+}
