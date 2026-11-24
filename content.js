@@ -1,27 +1,7 @@
-const STORAGE_KEY = "apdata.lastPunchAt";
 const WIDGET_ATTR = "data-apdata-ponto-elapsed";
-const MINUTE_MS = 60 * 1000;
-const HOUR_MS = 60 * MINUTE_MS;
 
-function readLastPunch() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    const timestamp = Number(raw);
-    return Number.isFinite(timestamp) ? timestamp : null;
-  } catch {
-    return null;
-  }
-}
-
-function writeLastPunch(timestamp) {
-  try {
-    localStorage.setItem(STORAGE_KEY, String(timestamp));
-    return true;
-  } catch {
-    return false;
-  }
-}
+let bundleCache = null;
+let bundlePromise = null;
 
 function formatElapsed(milliseconds) {
   const totalSeconds = Math.max(0, Math.floor(milliseconds / 1000));
@@ -44,25 +24,15 @@ function formatStamp(timestamp) {
   });
 }
 
-function startOfLocalDay(timestamp) {
-  const date = new Date(timestamp);
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+async function refreshBundle() {
+  bundleCache = await ApdataPonto.loadBundle();
+  return bundleCache;
 }
 
-function punchStatus(lastPunch, now = Date.now()) {
-  const elapsed = now - lastPunch;
-  const today = startOfLocalDay(now);
-  const punchDay = startOfLocalDay(lastPunch);
-  const yesterday = new Date(today);
-  yesterday.setDate(yesterday.getDate() - 1);
-
-  if (punchDay === yesterday.getTime()) {
-    return elapsed <= 11 * HOUR_MS ? "red" : "blue";
-  }
-  if (punchDay === today) {
-    return elapsed < 60 * MINUTE_MS ? "red" : "blue";
-  }
-  return elapsed <= 11 * HOUR_MS ? "red" : "blue";
+function getBundle() {
+  if (bundleCache) return Promise.resolve(bundleCache);
+  if (!bundlePromise) bundlePromise = refreshBundle().finally(() => (bundlePromise = null));
+  return bundlePromise;
 }
 
 function isPunchDialog(node) {
@@ -113,14 +83,23 @@ function buildWidget() {
   digits.className = "apdata-ponto-elapsed__digits";
   digits.textContent = "—";
 
-  clock.append(dot, digits);
+  const balance = document.createElement("span");
+  balance.className = "apdata-ponto-elapsed__balance";
+  balance.hidden = true;
+
+  clock.append(dot, digits, balance);
   time.append(clock);
 
   const label = document.createElement("p");
   label.className = "apdata-ponto-elapsed__label";
   label.textContent = "Tempo desde a última marcação";
 
-  widget.append(time, label);
+  const warning = document.createElement("p");
+  warning.className = "apdata-ponto-elapsed__warning";
+  warning.hidden = true;
+  warning.textContent = "Interjornada inferior à 11 horas!";
+
+  widget.append(time, label, warning);
   return widget;
 }
 
@@ -142,29 +121,60 @@ function applyTheme(widget, clock) {
   }
 }
 
-function render(widget) {
+function render(widget, bundle) {
   const digits = widget.querySelector(".apdata-ponto-elapsed__digits");
   const dot = widget.querySelector(".apdata-ponto-elapsed__dot");
-  if (!digits || !dot) return;
+  const balance = widget.querySelector(".apdata-ponto-elapsed__balance");
+  const warning = widget.querySelector(".apdata-ponto-elapsed__warning");
+  if (!digits || !dot || !balance || !warning) return;
 
-  const lastPunch = readLastPunch();
-  if (lastPunch == null) {
+  const lastPunch = bundle.lastPunch;
+  const now = Date.now();
+  const { status, interjornada } = ApdataPonto.punchStatus(bundle, now);
+  const balanceMs = ApdataPonto.dayBalance(bundle, now);
+
+  if (!Number.isFinite(lastPunch)) {
     digits.textContent = "—";
     dot.removeAttribute("data-status");
+    balance.hidden = true;
+    warning.hidden = true;
     widget.title = "Nenhuma marcação salva neste navegador";
     return;
   }
 
-  const status = punchStatus(lastPunch);
-  digits.textContent = formatElapsed(Date.now() - lastPunch);
-  dot.dataset.status = status;
-  widget.title = `Última marcação: ${formatStamp(lastPunch)}`;
+  digits.textContent = formatElapsed(now - lastPunch);
+  if (status) dot.dataset.status = status;
+  else dot.removeAttribute("data-status");
+
+  warning.hidden = !interjornada;
+
+  if (balanceMs == null) {
+    balance.hidden = true;
+    balance.textContent = "";
+    balance.classList.remove("is-positive", "is-negative");
+  } else {
+    balance.hidden = false;
+    balance.textContent = ApdataPonto.msToSignedHm(balanceMs);
+    balance.classList.toggle("is-positive", balanceMs >= 0);
+    balance.classList.toggle("is-negative", balanceMs < 0);
+  }
+
+  const punchesToday = (bundle.dayPunches[ApdataPonto.dayKey(now)] || []).length;
+  widget.title = [
+    `Última marcação: ${formatStamp(lastPunch)}`,
+    `Marcações hoje: ${punchesToday}`,
+    interjornada ? "Interjornada inferior à 11 horas!" : null,
+    balanceMs != null ? `Saldo do dia: ${ApdataPonto.msToSignedHm(balanceMs)}` : null,
+  ]
+    .filter(Boolean)
+    .join("\n");
 }
 
-function ensureWidget(dialog) {
+async function ensureWidget(dialog) {
   const clock = findClock(dialog);
   if (!clock || !clock.parentElement) return;
 
+  const bundle = await getBundle();
   let widget = dialog.querySelector(`[${WIDGET_ATTR}]`);
   if (!widget) widget = buildWidget();
 
@@ -172,13 +182,12 @@ function ensureWidget(dialog) {
     clock.parentElement.insertBefore(widget, clock);
   }
   applyTheme(widget, clock);
-  render(widget);
+  render(widget, bundle);
 }
 
-function scan() {
-  for (const dialog of document.querySelectorAll('[role="dialog"]')) {
-    if (isPunchDialog(dialog)) ensureWidget(dialog);
-  }
+async function scan() {
+  const dialogs = [...document.querySelectorAll('[role="dialog"]')].filter(isPunchDialog);
+  await Promise.all(dialogs.map((dialog) => ensureWidget(dialog)));
 }
 
 function punchButton(target) {
@@ -194,14 +203,25 @@ document.addEventListener(
   "click",
   (event) => {
     if (!punchButton(event.target)) return;
-    writeLastPunch(Date.now());
-    scan();
+    ApdataPonto.recordPunch(Date.now()).then((bundle) => {
+      bundleCache = bundle;
+      scan();
+    });
   },
   true
 );
 
-window.addEventListener("storage", (event) => {
-  if (event.key === STORAGE_KEY) scan();
+if (chrome?.storage?.onChanged) {
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== "local") return;
+    if (changes[ApdataPonto.KEYS.settings] || changes[ApdataPonto.KEYS.dayPunches] || changes[ApdataPonto.KEYS.lastPunch]) {
+      refreshBundle().then(() => scan());
+    }
+  });
+}
+
+window.addEventListener("storage", () => {
+  refreshBundle().then(() => scan());
 });
 
 let scheduled = false;
@@ -217,5 +237,11 @@ function scheduleScan() {
 const observer = new MutationObserver(scheduleScan);
 observer.observe(document.documentElement, { childList: true, subtree: true });
 
-scan();
-setInterval(scan, 1000);
+refreshBundle().then(() => scan());
+setInterval(() => {
+  if (!bundleCache) {
+    refreshBundle().then(() => scan());
+    return;
+  }
+  scan();
+}, 1000);

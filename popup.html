@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Apdata ponto</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="popup__header">
+      <h1>Apdata ponto</h1>
+      <p>Configure sua jornada para saldo e alertas no diálogo.</p>
+    </header>
+
+    <form id="settings-form" class="popup__form" autocomplete="off">
+      <label class="field">
+        <span class="field__label">Horário de Entrada</span>
+        <input id="startOfWorkDay" name="startOfWorkDay" type="time" required />
+      </label>
+
+      <label class="field">
+        <span class="field__label">Duração do almoço</span>
+        <input id="lunchDuration" name="lunchDuration" type="time" step="60" required />
+      </label>
+
+      <label class="field">
+        <span class="field__label">Horário de saída</span>
+        <input id="endOfWorkDay" name="endOfWorkDay" type="time" required />
+      </label>
+
+      <fieldset class="weekdays">
+        <legend class="field__label">Dias da semana</legend>
+        <div id="weekdays" class="weekdays__grid" role="group" aria-label="Dias da semana"></div>
+      </fieldset>
+
+      <p id="status" class="popup__status" role="status" aria-live="polite"></p>
+
+      <button type="submit" class="popup__save">Salvar</button>
+    </form>
+
+    <script src="apdata-shared.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

@@ -8,7 +8,10 @@
 
 .apdata-ponto-elapsed__clock {
   position: relative;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
 }
 
 .apdata-ponto-elapsed__dot {
@@ -32,4 +35,32 @@
 
 .apdata-ponto-elapsed__dot[data-status="blue"] {
   background: #1e88e5;
+}
+
+.apdata-ponto-elapsed__digits {
+  display: inline-block;
+}
+
+.apdata-ponto-elapsed__balance {
+  font-size: 0.62em;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.apdata-ponto-elapsed__balance.is-positive {
+  color: #1f8f3a;
+}
+
+.apdata-ponto-elapsed__balance.is-negative {
+  color: #c62828;
+}
+
+.apdata-ponto-elapsed__warning {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.25;
+  font-weight: 600;
+  color: #c62828;
 }
