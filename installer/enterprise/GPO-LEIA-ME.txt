@@ -1,0 +1,70 @@
+Apdata Ponto — implantação em Active Directory (GPO)
+====================================================
+
+Pergunta frequente: vale a pena usar GPO em vez do instalador de um clique?
+
+Resposta curta:
+- Muitos PCs no domínio Windows: SIM, GPO costuma ser mais simples e confiável.
+- Poucos PCs ou uso doméstico: use o instalador (Instalar-Apdata-Ponto.cmd / instalar-apdata-ponto.sh).
+
+Por quê GPO é melhor em empresa
+-------------------------------
+- Usuário não precisa instalar nada manualmente.
+- A extensão entra sozinha no Chrome/Edge corporativo.
+- Não depende de atalho com --load-extension.
+- Atualização centralizada (nova versão no servidor interno).
+
+Por quê o instalador é melhor fora do domínio
+---------------------------------------------
+- Não exige Windows Server, AD ou permissão de administrador de rede.
+- Funciona em notebooks pessoais (com atalho “Apdata Ponto”).
+- Não precisa publicar na Chrome Web Store.
+
+Modelo recomendado com GPO (Chrome / Edge Chromium)
+---------------------------------------------------
+1) TI empacota a extensão em .crx com chave fixa (sempre a mesma para manter o ID).
+2) Publica em um servidor HTTPS interno:
+   - arquivo .crx
+   - arquivo update_manifest.xml
+3) Cria GPO:
+   - Computador OU Usuário (conforme política da empresa)
+   - Chrome: Policies > ExtensionInstallForcelist
+   - Edge: Policies > ExtensionInstallForcelist
+4) Valor da política (exemplo):
+   extensionid;https://intranet.suaempresa.local/chrome/apdata-ponto/update_manifest.xml
+
+Observação: o ID da extensão é derivado da chave usada ao gerar o .crx.
+
+Alternativa sem .crx (rede interna)
+-----------------------------------
+Algumas empresas usam compartilhamento de rede + políticas de extensão.
+Consulte a documentação atual do Google Chrome Enterprise / Microsoft Edge
+para “administrative templates” da sua versão.
+
+Empacotar .crx (TI)
+-------------------
+No Chrome instalado:
+  chrome.exe --pack-extension="C:\caminho\apdata-ponto-extension" --pack-extension-key="C:\caminho\chave.pem"
+
+Gerar o instalador .exe (Windows, sem Python para o usuário final)
+-----------------------------------------------------------------
+Em um PC Windows (somente uma vez, para o TI):
+  1. Abra PowerShell na pasta installer
+  2. Execute:  .\build-windows.ps1
+  3. Saída: Instalar-Apdata-Ponto.exe
+
+Distribua para os usuários apenas:
+  Instalar-Apdata-Ponto.exe
+  (opcional) Instalar-Apdata-Ponto.cmd — abre o .exe se estiver na mesma pasta
+
+O .exe já inclui a extensão; o usuário não precisa de Python.
+
+Importante para usuários finais (instalador)
+--------------------------------------------
+O atalho “Apdata Ponto” carrega a extensão automaticamente.
+Se abrirem o navegador normal, a extensão não aparece.
+
+Chrome Web Store (meio-termo)
+-----------------------------
+Publicar como “não listada” permite instalar com link, sem GPO.
+Ainda exige conta de desenvolvedor Google e revisão.

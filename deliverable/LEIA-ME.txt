@@ -1,0 +1,23 @@
+Apdata Ponto — pacote para Windows
+===================================
+
+Para o usuario final
+--------------------
+1. Descompacte esta pasta (se veio em .zip).
+2. De dois cliques em: Instalar-Apdata-Ponto.cmd
+3. Escolha o navegador e clique em Instalar.
+4. Sempre abra o portal pelo atalho "Apdata Ponto" (area de trabalho ou menu Iniciar).
+
+Nao e necessario Python nem modo desenvolvedor do Chrome.
+
+Conteudo
+--------
+Instalar-Apdata-Ponto.cmd   <- duplo clique
+Install-ApdataPonto.ps1     (nao abrir; usado pelo .cmd)
+extension\                  arquivos da extensao
+
+Para atualizar o pacote (TI)
+----------------------------
+Na raiz do projeto, execute:
+  ./scripts/prepare-deliverable.sh
+Depois envie a pasta deliverable/ (ou .zip) aos usuarios.

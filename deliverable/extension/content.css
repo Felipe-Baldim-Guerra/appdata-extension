@@ -1,0 +1,66 @@
+.apdata-ponto-elapsed {
+  margin: 0;
+  padding: 0;
+  text-align: center;
+  background: none;
+  border: 0;
+}
+
+.apdata-ponto-elapsed__clock {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.apdata-ponto-elapsed__dot {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 10px);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.apdata-ponto-elapsed__dot:not([data-status]) {
+  display: none;
+}
+
+.apdata-ponto-elapsed__dot[data-status="red"] {
+  background: #e53935;
+}
+
+.apdata-ponto-elapsed__dot[data-status="blue"] {
+  background: #1e88e5;
+}
+
+.apdata-ponto-elapsed__digits {
+  display: inline-block;
+}
+
+.apdata-ponto-elapsed__balance {
+  font-size: 0.62em;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.apdata-ponto-elapsed__balance.is-positive {
+  color: #1f8f3a;
+}
+
+.apdata-ponto-elapsed__balance.is-negative {
+  color: #c62828;
+}
+
+.apdata-ponto-elapsed__warning {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.25;
+  font-weight: 600;
+  color: #c62828;
+}

@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Apdata — tempo desde a última marcação",
+  "version": "1.2.0",
+  "description": "Cronômetro, saldo diário e alertas de interjornada no diálogo de ponto da Apdata.",
+  "permissions": ["storage"],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Apdata ponto",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://cliente.apdata.com.br/*"],
+      "js": ["apdata-shared.js", "content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ]
+}

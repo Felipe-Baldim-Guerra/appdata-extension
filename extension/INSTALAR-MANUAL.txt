@@ -1,0 +1,139 @@
+================================================================================
+  Apdata Ponto — Manual de instalação (Chrome e Edge)
+================================================================================
+
+O que esta extensão faz
+-----------------------
+Exibe cronômetro, saldo diário e alertas de interjornada no diálogo de ponto
+da Apdata (https://cliente.apdata.com.br/).
+
+Requisitos
+----------
+- Google Chrome ou Microsoft Edge (versão recente)
+- Acesso ao portal Apdata
+
+Conteúdo deste pacote
+---------------------
+Após descompactar o arquivo Apdata-Ponto-Extension.zip, você verá a pasta
+"Apdata-Ponto-Extension" contendo:
+  - manifest.json  (obrigatório — use esta pasta na instalação)
+  - arquivos da extensão (.js, .css, .html, icons/)
+  - este manual (INSTALAR-MANUAL.txt)
+
+
+================================================================================
+  PASSO A PASSO — Google Chrome
+================================================================================
+
+1. Descompacte o arquivo Apdata-Ponto-Extension.zip em uma pasta permanente
+   (por exemplo: Documentos\Apdata-Ponto-Extension).
+   Não delete essa pasta depois — o Chrome precisa dela para carregar a extensão.
+
+2. Abra o Google Chrome.
+
+3. Na barra de endereços, digite exatamente:
+
+      chrome://extensions
+
+   e pressione Enter.
+
+4. No canto superior direito, ative o interruptor "Modo do desenvolvedor"
+   (Developer mode).
+
+5. Clique no botão "Carregar sem compactação"
+   (Load unpacked).
+
+6. Selecione a pasta descompactada que contém o arquivo manifest.json
+   (a pasta "Apdata-Ponto-Extension").
+
+7. Confirme. A extensão "Apdata — tempo desde a última marcação" deve
+   aparecer na lista de extensões.
+
+8. (Opcional) Clique no ícone de quebra-cabeça na barra do Chrome e fixe
+   a extensão "Apdata ponto" para acesso rápido.
+
+9. Abra o portal:
+
+      https://cliente.apdata.com.br/
+
+10. Clique no ícone da extensão na barra do Chrome para configurar seus
+    horários (entrada, almoço, saída).
+
+
+================================================================================
+  PASSO A PASSO — Microsoft Edge
+================================================================================
+
+1. Descompacte o arquivo Apdata-Ponto-Extension.zip em uma pasta permanente
+   (por exemplo: Documentos\Apdata-Ponto-Extension).
+   Não delete essa pasta depois — o Edge precisa dela para carregar a extensão.
+
+2. Abra o Microsoft Edge.
+
+3. Na barra de endereços, digite exatamente:
+
+      edge://extensions
+
+   e pressione Enter.
+
+4. No canto inferior esquerdo (ou superior direito, conforme a versão),
+   ative o interruptor "Modo de desenvolvedor"
+   (Developer mode).
+
+5. Clique no botão "Carregar extensão descompactada"
+   (Load unpacked).
+
+6. Selecione a pasta descompactada que contém o arquivo manifest.json
+   (a pasta "Apdata-Ponto-Extension").
+
+7. Confirme. A extensão "Apdata — tempo desde a última marcação" deve
+   aparecer na lista de extensões.
+
+8. (Opcional) Clique no ícone de extensões na barra do Edge e fixe
+   a extensão "Apdata ponto" para acesso rápido.
+
+9. Abra o portal:
+
+      https://cliente.apdata.com.br/
+
+10. Clique no ícone da extensão na barra do Edge para configurar seus
+    horários (entrada, almoço, saída).
+
+
+================================================================================
+  Como atualizar a extensão
+================================================================================
+
+1. Baixe o novo Apdata-Ponto-Extension.zip.
+2. Substitua o conteúdo da pasta antiga pelos arquivos novos
+   (mantenha o mesmo caminho da pasta).
+3. Abra chrome://extensions ou edge://extensions.
+4. Na carta da extensão, clique no botão "Atualizar" (ícone de seta circular).
+
+
+================================================================================
+  Solução de problemas
+================================================================================
+
+A extensão não aparece no site da Apdata
+  - Confirme que a URL começa com https://cliente.apdata.com.br/
+  - Recarregue a página (F5) após instalar a extensão.
+  - Em chrome://extensions ou edge://extensions, verifique se a extensão
+    está ativada (interruptor ligado).
+
+Erro ao carregar a extensão
+  - Certifique-se de selecionar a pasta que contém manifest.json,
+    não a pasta pai nem um arquivo .zip.
+
+O Chrome/Edge pede para desativar extensões em modo desenvolvedor
+  - Isso é normal em instalação manual. Clique em "Continuar" / "OK"
+    quando o aviso aparecer. Para instalação em massa (empresas),
+    use o pacote Windows com GPO.
+
+
+================================================================================
+  Contato / versão
+================================================================================
+
+Versão da extensão: 1.2.0
+Manifest: Manifest V3 (compatível com Chrome e Edge modernos)
