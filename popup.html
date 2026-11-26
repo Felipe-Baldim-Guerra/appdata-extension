@@ -17,7 +17,7 @@
       <ul id="today-list" class="today__list"></ul>
       <p id="today-empty" class="today__empty">Nenhuma marcação hoje.</p>
       <div class="today__add">
-        <input id="today-add-time" type="time" step="1" aria-label="Nova marcação" />
+        <input id="today-add-time" type="text" inputmode="numeric" lang="pt-BR" maxlength="8" placeholder="HH:MM:SS" aria-label="Nova marcação" autocomplete="off" spellcheck="false" />
         <button id="today-add" type="button">Adicionar</button>
       </div>
     </section>
@@ -25,17 +25,17 @@
     <form id="settings-form" class="popup__form" autocomplete="off">
       <label class="field">
         <span class="field__label">Horário de Entrada</span>
-        <input id="startOfWorkDay" name="startOfWorkDay" type="time" required />
+        <input id="startOfWorkDay" name="startOfWorkDay" type="text" inputmode="numeric" lang="pt-BR" maxlength="5" placeholder="HH:MM" required autocomplete="off" spellcheck="false" />
       </label>
 
       <label class="field">
         <span class="field__label">Duração do almoço</span>
-        <input id="lunchDuration" name="lunchDuration" type="time" step="60" required />
+        <input id="lunchDuration" name="lunchDuration" type="text" inputmode="numeric" lang="pt-BR" maxlength="5" placeholder="HH:MM" required autocomplete="off" spellcheck="false" />
       </label>
 
       <label class="field">
         <span class="field__label">Horário de saída</span>
-        <input id="endOfWorkDay" name="endOfWorkDay" type="time" required />
+        <input id="endOfWorkDay" name="endOfWorkDay" type="text" inputmode="numeric" lang="pt-BR" maxlength="5" placeholder="HH:MM" required autocomplete="off" spellcheck="false" />
       </label>
 
       <fieldset class="weekdays">

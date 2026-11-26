@@ -55,11 +55,45 @@ const ApdataPonto = (() => {
     return (Number(match[1]) * 60 + Number(match[2])) * 60 * 1000;
   }
 
-  function parseClockOnDay(timeText, timestamp = Date.now()) {
-    const match = String(timeText || "").trim().match(/^(\d{1,2}):(\d{2})$/);
+  function parseTimeParts(timeText) {
+    const match = String(timeText || "")
+      .trim()
+      .match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
     if (!match) return null;
+    const hour = Number(match[1]);
+    const minute = Number(match[2]);
+    const second = match[3] == null ? 0 : Number(match[3]);
+    if (hour > 23 || minute > 59 || second > 59) return null;
+    return { hour, minute, second };
+  }
+
+  function formatClock(parts, withSeconds) {
+    const text = [parts.hour, parts.minute].map((part) => String(part).padStart(2, "0")).join(":");
+    return withSeconds ? `${text}:${String(parts.second).padStart(2, "0")}` : text;
+  }
+
+  function normalizeClockText(timeText, withSeconds = false) {
+    const parts = parseTimeParts(timeText);
+    return parts ? formatClock(parts, withSeconds) : null;
+  }
+
+  function applyClockInput(input, withSeconds = false) {
+    input.type = "text";
+    input.lang = "pt-BR";
+    input.inputMode = "numeric";
+    input.autocomplete = "off";
+    input.spellcheck = false;
+    input.placeholder = withSeconds ? "HH:MM:SS" : "HH:MM";
+    input.maxLength = withSeconds ? 8 : 5;
+    input.pattern = withSeconds ? "(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d" : "(?:[01]\\d|2[0-3]):[0-5]\\d";
+    input.title = withSeconds ? "Hora no formato 24h: HH:MM:SS" : "Hora no formato 24h: HH:MM";
+  }
+
+  function parseClockOnDay(timeText, timestamp = Date.now()) {
+    const parts = parseTimeParts(timeText);
+    if (!parts) return null;
     const date = new Date(timestamp);
-    date.setHours(Number(match[1]), Number(match[2]), 0, 0);
+    date.setHours(parts.hour, parts.minute, 0, 0);
     return date.getTime();
   }
 
@@ -163,12 +197,10 @@ const ApdataPonto = (() => {
   }
 
   function timestampOnDay(timestamp, timeText) {
-    const match = String(timeText || "")
-      .trim()
-      .match(/^(\d{2}):(\d{2})(?::(\d{2}))?$/);
-    if (!match || !Number.isFinite(timestamp)) return null;
+    const parts = parseTimeParts(timeText);
+    if (!parts || !Number.isFinite(timestamp)) return null;
     const date = new Date(timestamp);
-    date.setHours(Number(match[1]), Number(match[2]), Number(match[3] || 0), 0);
+    date.setHours(parts.hour, parts.minute, parts.second, 0);
     return date.getTime();
   }
 
@@ -326,6 +358,8 @@ const ApdataPonto = (() => {
     setDayPunches,
     timeValue,
     timestampOnDay,
+    normalizeClockText,
+    applyClockInput,
     dayBalance,
     interjornadaViolation,
     punchStatus,

@@ -21,6 +21,8 @@ function formatStamp(timestamp) {
     hour: "2-digit",
     minute: "2-digit",
     second: "2-digit",
+    hour12: false,
+    hourCycle: "h23",
   });
 }
 
@@ -185,14 +187,16 @@ function renderHistory(widget, bundle) {
       indexLabel.textContent = String(index + 1);
 
       const input = document.createElement("input");
-      input.type = "time";
-      input.step = "1";
+      ApdataPonto.applyClockInput(input, true);
       input.value = ApdataPonto.timeValue(ts);
       input.setAttribute("aria-label", `Marcação ${index + 1}`);
       input.addEventListener("click", (event) => event.stopPropagation());
       input.addEventListener("change", () => {
         const next = ApdataPonto.timestampOnDay(ts, input.value);
-        if (!Number.isFinite(next)) return;
+        if (!Number.isFinite(next)) {
+          input.value = ApdataPonto.timeValue(ts);
+          return;
+        }
         savePunches(punches.map((value, itemIndex) => (itemIndex === index ? next : value)));
       });
 
@@ -216,8 +220,7 @@ function renderHistory(widget, bundle) {
   const addRow = document.createElement("div");
   addRow.className = "apdata-ponto-elapsed__history-add";
   const addInput = document.createElement("input");
-  addInput.type = "time";
-  addInput.step = "1";
+  ApdataPonto.applyClockInput(addInput, true);
   addInput.value = ApdataPonto.timeValue(now);
   addInput.setAttribute("aria-label", "Nova marcação");
   addInput.addEventListener("click", (event) => event.stopPropagation());

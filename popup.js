@@ -59,13 +59,15 @@ function renderToday(bundle) {
     indexLabel.textContent = String(index + 1);
 
     const input = document.createElement("input");
-    input.type = "time";
-    input.step = "1";
+    ApdataPonto.applyClockInput(input, true);
     input.value = ApdataPonto.timeValue(ts);
     input.setAttribute("aria-label", `Marcação ${index + 1}`);
     input.addEventListener("change", async () => {
       const next = ApdataPonto.timestampOnDay(ts, input.value);
-      if (!Number.isFinite(next)) return;
+      if (!Number.isFinite(next)) {
+        input.value = ApdataPonto.timeValue(ts);
+        return;
+      }
       const updated = punches.map((value, itemIndex) => (itemIndex === index ? next : value));
       renderToday(await ApdataPonto.setDayPunches(key, updated));
     });
@@ -94,7 +96,17 @@ todayAdd.addEventListener("click", async () => {
   renderToday(await ApdataPonto.setDayPunches(key, [...punches, next]));
 });
 
+function readScheduleField(input) {
+  const value = ApdataPonto.normalizeClockText(input.value, false);
+  if (value) input.value = value;
+  return value;
+}
+
 async function init() {
+  ApdataPonto.applyClockInput(todayAddTime, true);
+  ApdataPonto.applyClockInput(form.startOfWorkDay, false);
+  ApdataPonto.applyClockInput(form.lunchDuration, false);
+  ApdataPonto.applyClockInput(form.endOfWorkDay, false);
   const bundle = await ApdataPonto.loadBundle();
   fillForm(bundle.settings);
   todayAddTime.value = ApdataPonto.timeValue(Date.now());
@@ -103,10 +115,18 @@ async function init() {
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
+  const startOfWorkDay = readScheduleField(form.startOfWorkDay);
+  const lunchDuration = readScheduleField(form.lunchDuration);
+  const endOfWorkDay = readScheduleField(form.endOfWorkDay);
+  if (!startOfWorkDay || !lunchDuration || !endOfWorkDay) {
+    setStatus("Use o formato 24h, HH:MM.", "error");
+    return;
+  }
+
   const settings = ApdataPonto.normalizeSettings({
-    startOfWorkDay: form.startOfWorkDay.value,
-    lunchDuration: form.lunchDuration.value,
-    endOfWorkDay: form.endOfWorkDay.value,
+    startOfWorkDay,
+    lunchDuration,
+    endOfWorkDay,
     weekdays: readWeekdays(),
   });
 
