@@ -31,6 +31,99 @@ body {
   color: #4f4f4f;
 }
 
+.today {
+  padding: 0 18px 4px;
+}
+
+.today h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1f8f3a;
+}
+
+.today__list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.today__list:empty {
+  display: none;
+}
+
+.today__list li {
+  display: grid;
+  grid-template-columns: 18px 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.today__list span {
+  font-size: 12px;
+  font-weight: 700;
+  color: #4f4f4f;
+}
+
+.today__list input {
+  width: 100%;
+  height: 34px;
+  border: 2px solid #1f8f3a;
+  border-radius: 17px;
+  padding: 0 12px;
+  font-size: 14px;
+  color: #222;
+  background: #fff;
+}
+
+.today__empty {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: #4f4f4f;
+}
+
+.today__remove,
+.today__add button {
+  height: 34px;
+  border-radius: 17px;
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.today__remove {
+  border: 1px solid #e7b4b4;
+  background: #fff;
+  color: #c62828;
+}
+
+.today__add {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.today__add input {
+  width: 100%;
+  height: 34px;
+  border: 2px solid #1f8f3a;
+  border-radius: 17px;
+  padding: 0 12px;
+  font-size: 14px;
+  color: #222;
+  background: #fff;
+}
+
+.today__add button {
+  border: 0;
+  background: #1f8f3a;
+  color: #fff;
+}
+
 .popup__form {
   padding: 0 18px 18px;
   display: grid;

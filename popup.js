@@ -1,6 +1,10 @@
 const form = document.getElementById("settings-form");
 const status = document.getElementById("status");
 const weekdaysRoot = document.getElementById("weekdays");
+const todayList = document.getElementById("today-list");
+const todayEmpty = document.getElementById("today-empty");
+const todayAddTime = document.getElementById("today-add-time");
+const todayAdd = document.getElementById("today-add");
 
 const weekdayValues = [1, 2, 3, 4, 5, 6, 0];
 const weekdayNames = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"];
@@ -43,9 +47,58 @@ function fillForm(settings) {
   buildWeekdays(settings.weekdays);
 }
 
+function renderToday(bundle) {
+  const key = ApdataPonto.dayKey();
+  const punches = (bundle.dayPunches[key] || []).filter((ts) => Number.isFinite(ts));
+  todayList.replaceChildren();
+  todayEmpty.hidden = punches.length > 0;
+
+  punches.forEach((ts, index) => {
+    const item = document.createElement("li");
+    const indexLabel = document.createElement("span");
+    indexLabel.textContent = String(index + 1);
+
+    const input = document.createElement("input");
+    input.type = "time";
+    input.step = "1";
+    input.value = ApdataPonto.timeValue(ts);
+    input.setAttribute("aria-label", `Marcação ${index + 1}`);
+    input.addEventListener("change", async () => {
+      const next = ApdataPonto.timestampOnDay(ts, input.value);
+      if (!Number.isFinite(next)) return;
+      const updated = punches.map((value, itemIndex) => (itemIndex === index ? next : value));
+      renderToday(await ApdataPonto.setDayPunches(key, updated));
+    });
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "today__remove";
+    remove.textContent = "Excluir";
+    remove.setAttribute("aria-label", `Excluir marcação ${index + 1}`);
+    remove.addEventListener("click", async () => {
+      const updated = punches.filter((_, itemIndex) => itemIndex !== index);
+      renderToday(await ApdataPonto.setDayPunches(key, updated));
+    });
+
+    item.append(indexLabel, input, remove);
+    todayList.append(item);
+  });
+}
+
+todayAdd.addEventListener("click", async () => {
+  const bundle = await ApdataPonto.loadBundle();
+  const key = ApdataPonto.dayKey();
+  const punches = (bundle.dayPunches[key] || []).filter((ts) => Number.isFinite(ts));
+  const next = ApdataPonto.timestampOnDay(Date.now(), todayAddTime.value);
+  if (!Number.isFinite(next)) return;
+  renderToday(await ApdataPonto.setDayPunches(key, [...punches, next]));
+});
+
 async function init() {
   const bundle = await ApdataPonto.loadBundle();
   fillForm(bundle.settings);
+  todayAddTime.value = ApdataPonto.timeValue(Date.now());
+  renderToday(bundle);
 }
 
 form.addEventListener("submit", async (event) => {

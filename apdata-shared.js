@@ -144,36 +144,81 @@ const ApdataPonto = (() => {
     return storageSet(area, { [KEYS.settings]: normalized });
   }
 
+  function latestPunch(dayPunches) {
+    let last = null;
+    for (const punches of Object.values(dayPunches || {})) {
+      if (!Array.isArray(punches)) continue;
+      for (const ts of punches) {
+        if (Number.isFinite(ts) && (last == null || ts > last)) last = ts;
+      }
+    }
+    return last;
+  }
+
+  function timeValue(timestamp) {
+    const date = new Date(timestamp);
+    return [date.getHours(), date.getMinutes(), date.getSeconds()]
+      .map((part) => String(part).padStart(2, "0"))
+      .join(":");
+  }
+
+  function timestampOnDay(timestamp, timeText) {
+    const match = String(timeText || "")
+      .trim()
+      .match(/^(\d{2}):(\d{2})(?::(\d{2}))?$/);
+    if (!match || !Number.isFinite(timestamp)) return null;
+    const date = new Date(timestamp);
+    date.setHours(Number(match[1]), Number(match[2]), Number(match[3] || 0), 0);
+    return date.getTime();
+  }
+
+  async function persistPunches(bundle) {
+    const payload = {
+      [KEYS.dayPunches]: bundle.dayPunches,
+      [KEYS.lastPunch]: bundle.lastPunch,
+    };
+    const area = getStorageArea();
+    if (!area) {
+      try {
+        if (bundle.lastPunch == null) localStorage.removeItem(LEGACY_LAST_PUNCH);
+        else localStorage.setItem(LEGACY_LAST_PUNCH, String(bundle.lastPunch));
+        localStorage.setItem(KEYS.dayPunches, JSON.stringify(bundle.dayPunches));
+      } catch {
+        return bundle;
+      }
+      return bundle;
+    }
+    await storageSet(area, payload);
+    try {
+      if (bundle.lastPunch == null) localStorage.removeItem(LEGACY_LAST_PUNCH);
+      else localStorage.setItem(LEGACY_LAST_PUNCH, String(bundle.lastPunch));
+    } catch {
+      /* ignore */
+    }
+    return bundle;
+  }
+
   async function recordPunch(timestamp = Date.now()) {
     const bundle = await loadBundle();
     const key = dayKey(timestamp);
     const list = Array.isArray(bundle.dayPunches[key]) ? [...bundle.dayPunches[key]] : [];
     list.push(timestamp);
-    bundle.dayPunches[key] = list.slice(-8);
+    bundle.dayPunches[key] = list.slice(-24);
     bundle.lastPunch = timestamp;
+    return persistPunches(bundle);
+  }
 
-    const area = getStorageArea();
-    const payload = {
-      [KEYS.dayPunches]: bundle.dayPunches,
-      [KEYS.lastPunch]: timestamp,
-    };
-    if (!area) {
-      try {
-        localStorage.setItem(LEGACY_LAST_PUNCH, String(timestamp));
-        localStorage.setItem(KEYS.settings, JSON.stringify(bundle.settings));
-        localStorage.setItem(KEYS.dayPunches, JSON.stringify(bundle.dayPunches));
-      } catch {
-        return bundle;
-      }
-      return { ...bundle, ...payload };
-    }
-    await storageSet(area, payload);
-    try {
-      localStorage.setItem(LEGACY_LAST_PUNCH, String(timestamp));
-    } catch {
-      /* ignore */
-    }
-    return { ...bundle, ...payload };
+  async function setDayPunches(day, timestamps) {
+    const bundle = await loadBundle();
+    const list = (Array.isArray(timestamps) ? timestamps : [])
+      .map(Number)
+      .filter((ts) => Number.isFinite(ts))
+      .sort((a, b) => a - b)
+      .slice(-24);
+    if (list.length) bundle.dayPunches[day] = list;
+    else delete bundle.dayPunches[day];
+    bundle.lastPunch = latestPunch(bundle.dayPunches);
+    return persistPunches(bundle);
   }
 
   function expectedWorkMs(settings, timestamp = Date.now()) {
@@ -278,6 +323,9 @@ const ApdataPonto = (() => {
     loadBundle,
     saveSettings,
     recordPunch,
+    setDayPunches,
+    timeValue,
+    timestampOnDay,
     dayBalance,
     interjornadaViolation,
     punchStatus,

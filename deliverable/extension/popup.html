@@ -12,6 +12,16 @@
       <p>Configure sua jornada para saldo e alertas no diálogo.</p>
     </header>
 
+    <section class="today" aria-labelledby="today-title">
+      <h2 id="today-title">Marcações de hoje</h2>
+      <ul id="today-list" class="today__list"></ul>
+      <p id="today-empty" class="today__empty">Nenhuma marcação hoje.</p>
+      <div class="today__add">
+        <input id="today-add-time" type="time" step="1" aria-label="Nova marcação" />
+        <button id="today-add" type="button">Adicionar</button>
+      </div>
+    </section>
+
     <form id="settings-form" class="popup__form" autocomplete="off">
       <label class="field">
         <span class="field__label">Horário de Entrada</span>

@@ -90,6 +90,30 @@ function buildWidget() {
   clock.append(dot, digits, balance);
   time.append(clock);
 
+  const info = document.createElement("button");
+  info.type = "button";
+  info.className = "apdata-ponto-elapsed__info";
+  info.setAttribute("aria-label", "Marcações de hoje");
+  info.setAttribute("aria-expanded", "false");
+  info.title = "Marcações de hoje";
+  info.innerHTML =
+    '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M10 9v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path><circle cx="10" cy="6.2" r="0.9" fill="currentColor"></circle></svg>';
+
+  const history = document.createElement("div");
+  history.className = "apdata-ponto-elapsed__history";
+  history.hidden = true;
+
+  info.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    history.hidden = !history.hidden;
+    info.setAttribute("aria-expanded", history.hidden ? "false" : "true");
+  });
+
+  const row = document.createElement("div");
+  row.className = "apdata-ponto-elapsed__row";
+  row.append(time, info);
+
   const label = document.createElement("p");
   label.className = "apdata-ponto-elapsed__label";
   label.textContent = "Tempo desde a última marcação";
@@ -99,7 +123,7 @@ function buildWidget() {
   warning.hidden = true;
   warning.textContent = "Interjornada inferior à 11 horas!";
 
-  widget.append(time, label, warning);
+  widget.append(row, label, warning, history);
   return widget;
 }
 
@@ -121,12 +145,107 @@ function applyTheme(widget, clock) {
   }
 }
 
+function renderHistory(widget, bundle) {
+  const panel = widget.querySelector(".apdata-ponto-elapsed__history");
+  if (!panel || panel.contains(document.activeElement)) return;
+
+  const now = Date.now();
+  const key = ApdataPonto.dayKey(now);
+  const punches = (bundle.dayPunches[key] || []).filter((ts) => Number.isFinite(ts));
+  const signature = punches.join(",");
+  if (panel.dataset.sig === signature) return;
+  panel.dataset.sig = signature;
+  panel.replaceChildren();
+
+  const title = document.createElement("p");
+  title.className = "apdata-ponto-elapsed__history-title";
+  title.textContent = "Marcações de hoje";
+  panel.append(title);
+
+  const savePunches = (updated) => {
+    ApdataPonto.setDayPunches(key, updated).then((nextBundle) => {
+      bundleCache = nextBundle;
+      if (panel.contains(document.activeElement)) document.activeElement.blur();
+      panel.dataset.sig = "";
+      scan();
+    });
+  };
+
+  if (!punches.length) {
+    const empty = document.createElement("p");
+    empty.className = "apdata-ponto-elapsed__history-empty";
+    empty.textContent = "Nenhuma marcação hoje";
+    panel.append(empty);
+  } else {
+    const list = document.createElement("ul");
+    list.className = "apdata-ponto-elapsed__history-list";
+    punches.forEach((ts, index) => {
+      const item = document.createElement("li");
+      const indexLabel = document.createElement("span");
+      indexLabel.textContent = String(index + 1);
+
+      const input = document.createElement("input");
+      input.type = "time";
+      input.step = "1";
+      input.value = ApdataPonto.timeValue(ts);
+      input.setAttribute("aria-label", `Marcação ${index + 1}`);
+      input.addEventListener("click", (event) => event.stopPropagation());
+      input.addEventListener("change", () => {
+        const next = ApdataPonto.timestampOnDay(ts, input.value);
+        if (!Number.isFinite(next)) return;
+        savePunches(punches.map((value, itemIndex) => (itemIndex === index ? next : value)));
+      });
+
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "apdata-ponto-elapsed__history-remove";
+      remove.textContent = "Excluir";
+      remove.setAttribute("aria-label", `Excluir marcação ${index + 1}`);
+      remove.addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        savePunches(punches.filter((_, itemIndex) => itemIndex !== index));
+      });
+
+      item.append(indexLabel, input, remove);
+      list.append(item);
+    });
+    panel.append(list);
+  }
+
+  const addRow = document.createElement("div");
+  addRow.className = "apdata-ponto-elapsed__history-add";
+  const addInput = document.createElement("input");
+  addInput.type = "time";
+  addInput.step = "1";
+  addInput.value = ApdataPonto.timeValue(now);
+  addInput.setAttribute("aria-label", "Nova marcação");
+  addInput.addEventListener("click", (event) => event.stopPropagation());
+
+  const addButton = document.createElement("button");
+  addButton.type = "button";
+  addButton.className = "apdata-ponto-elapsed__history-add-button";
+  addButton.textContent = "Adicionar";
+  addButton.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const next = ApdataPonto.timestampOnDay(now, addInput.value);
+    if (!Number.isFinite(next)) return;
+    savePunches([...punches, next]);
+  });
+
+  addRow.append(addInput, addButton);
+  panel.append(addRow);
+}
+
 function render(widget, bundle) {
   const digits = widget.querySelector(".apdata-ponto-elapsed__digits");
   const dot = widget.querySelector(".apdata-ponto-elapsed__dot");
   const balance = widget.querySelector(".apdata-ponto-elapsed__balance");
   const warning = widget.querySelector(".apdata-ponto-elapsed__warning");
   if (!digits || !dot || !balance || !warning) return;
+
+  renderHistory(widget, bundle);
 
   const lastPunch = bundle.lastPunch;
   const now = Date.now();
@@ -185,7 +304,64 @@ async function ensureWidget(dialog) {
   render(widget, bundle);
 }
 
+function dialogMessage(dialog) {
+  const content = dialog.querySelector(".MuiDialogContent-root") || dialog;
+  return [...content.querySelectorAll("p")]
+    .filter((paragraph) => !paragraph.closest(`[${WIDGET_ATTR}]`))
+    .map((paragraph) => (paragraph.textContent || "").replace(/\s+/g, " ").trim())
+    .filter((text) => text && !/rel[oó]gio de ponto/i.test(text) && !/tempo desde a [uú]ltima marca/i.test(text))
+    .join(" ");
+}
+
+function isResultDialog(dialog) {
+  if (!(dialog instanceof HTMLElement) || dialog.getAttribute("role") !== "dialog") return false;
+  if (!isPunchDialog(dialog)) return false;
+  if ([...dialog.querySelectorAll("button")].some((button) => /^marcar ponto$/i.test((button.innerText || button.textContent || "").replace(/\s+/g, " ").trim()))) {
+    return false;
+  }
+  return !findClock(dialog);
+}
+
+function isErrorResult(dialog, message) {
+  if (dialog.querySelector('[data-testid="ErrorIcon"], .MuiSvgIcon-colorError')) return true;
+  return /n[aã]o permitido|\berro\b|falha|inv[aá]lid|negad|bloquead|indispon[ií]vel|tente novamente|sem conex[aã]o/i.test(message);
+}
+
+let pendingPunchAt = null;
+let resultsAtClick = new Map();
+
+function visibleResultDialogs() {
+  return [...document.querySelectorAll('[role="dialog"]')].filter((dialog) => {
+    if (!isResultDialog(dialog)) return false;
+    const style = getComputedStyle(dialog);
+    return style.display !== "none" && style.visibility !== "hidden" && dialog.getClientRects().length > 0;
+  });
+}
+
+function consumeResults() {
+  if (!Number.isFinite(pendingPunchAt)) return;
+  if (Date.now() - pendingPunchAt > 60000) {
+    pendingPunchAt = null;
+    return;
+  }
+
+  for (const dialog of visibleResultDialogs()) {
+    const message = dialogMessage(dialog);
+    if (!message || resultsAtClick.get(dialog) === message) continue;
+    resultsAtClick.set(dialog, message);
+    const clickedAt = pendingPunchAt;
+    pendingPunchAt = null;
+    if (isErrorResult(dialog, message)) return;
+    ApdataPonto.recordPunch(clickedAt).then((bundle) => {
+      bundleCache = bundle;
+      scan();
+    });
+    return;
+  }
+}
+
 async function scan() {
+  consumeResults();
   const dialogs = [...document.querySelectorAll('[role="dialog"]')].filter(isPunchDialog);
   await Promise.all(dialogs.map((dialog) => ensureWidget(dialog)));
 }
@@ -203,10 +379,8 @@ document.addEventListener(
   "click",
   (event) => {
     if (!punchButton(event.target)) return;
-    ApdataPonto.recordPunch(Date.now()).then((bundle) => {
-      bundleCache = bundle;
-      scan();
-    });
+    pendingPunchAt = Date.now();
+    resultsAtClick = new Map(visibleResultDialogs().map((dialog) => [dialog, dialogMessage(dialog)]));
   },
   true
 );
